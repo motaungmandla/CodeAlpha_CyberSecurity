@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Digital Trade Passport Sandbox v4.0 — Programmable Settlement Engine</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+<header class="border-b border-[#1f2a36] bg-[#0d1420] sticky top-0 z-40">
+  <div class="px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center font-bold text-black text-lg shrink-0">B</div>
+      <div>
+        <h1 class="text-base md:text-lg font-bold leading-tight">Digital Trade Passport Sandbox</h1>
+        <p class="text-[11px] md:text-xs text-gray-500 mono">Billionloop · Programmable Trade Settlement Engine v4.0</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 md:gap-3.5">
+      <div class="flex items-center gap-2 bg-[#111821] border border-[#2a3644] rounded-lg px-2.5 py-1.5">
+        <span class="text-[10px] text-gray-400 uppercase font-semibold tracking-wider hidden xl:inline">Auth / Role:</span>
+        <select id="activeRoleSelect" class="bg-transparent text-xs font-bold text-amber-400 focus:outline-none cursor-pointer">
+          <option value="all" class="bg-[#0d1420] text-white">🌐 Omni-View (Demo All)</option>
+          <option value="mine" class="bg-[#0d1420] text-white">⛏️ Mine Operations (1)</option>
+          <option value="surveyor" class="bg-[#0d1420] text-white">🔬 Independent Surveyor · SGS (6)</option>
+          <option value="carrier" class="bg-[#0d1420] text-white">🚛 3PL Carrier / Fleet (7)</option>
+          <option value="buyer" class="bg-[#0d1420] text-white">📦 Buyer / Port Terminal (2)</option>
+          <option value="bank" class="bg-[#0d1420] text-white">🏦 Bank Trade Finance (3)</option>
+          <option value="insurance" class="bg-[#0d1420] text-white">🛡️ Cargo Insurance (4)</option>
+          <option value="admin" class="bg-[#0d1420] text-white">👨‍💼 Network Admin (5)</option>
+        </select>
+        <button id="zeroTrustToggleBtn" class="text-[10px] mono px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25" title="Toggle Zero-Trust SSO Token & Proprietary Data Masking">
+          🔐 ZT-Mask: ON
+        </button>
+      </div>
+
+      <div class="relative" id="docsDropdownWrapper">
+        <button id="docsDropdownBtn" class="btn-secondary flex items-center gap-1.5 text-xs py-1.5 px-3 border-amber-500/30 text-amber-300" title="System Architecture & Security Guide">
+          <span>📘 Docs</span>
+          <span class="text-[10px] opacity-80">▾</span>
+        </button>
+        <div id="docsDropdownMenu" class="hidden absolute right-0 mt-2 w-72 panel p-1.5 shadow-2xl z-50 border border-[#2a3644]">
+          <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 border-b border-[#1f2a36]">v4.0 Settlement Engine</div>
+          <button class="docs-jump-btn w-full text-left px-2.5 py-2 text-xs rounded hover:bg-[#1a2330] text-gray-200 flex items-center justify-between" data-doc-sec="doc-overview">
+            <span>1. Commercial Settlement</span><span class="text-gray-500 mono text-[10px]">MATH</span>
+          </button>
+          <button class="docs-jump-btn w-full text-left px-2.5 py-2 text-xs rounded hover:bg-[#1a2330] text-gray-200 flex items-center justify-between" data-doc-sec="doc-stages">
+            <span>2. 7-Stakeholder Flow</span><span class="text-gray-500 mono text-[10px]">FLOW</span>
+          </button>
+          <button class="docs-jump-btn w-full text-left px-2.5 py-2 text-xs rounded hover:bg-[#1a2330] text-gray-200 flex items-center justify-between" data-doc-sec="doc-dashboards">
+            <span>3. Sub-Escrow & Multi-Sig</span><span class="text-gray-500 mono text-[10px]">DEFI</span>
+          </button>
+          <button class="docs-jump-btn w-full text-left px-2.5 py-2 text-xs rounded hover:bg-[#1a2330] text-gray-200 flex items-center justify-between" data-doc-sec="doc-incidents">
+            <span>4. Dead Zones & Rail</span><span class="text-gray-500 mono text-[10px]">OPS</span>
+          </button>
+          <div class="border-t border-[#1f2a36] mt-1 pt-1">
+            <button class="docs-jump-btn w-full text-left px-2.5 py-2 text-xs rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-semibold" data-doc-sec="doc-top">
+              📖 Open Full Documentation Page
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button id="openOutboxBtn" class="btn-secondary flex items-center gap-1.5 text-xs py-1.5 px-3 relative" title="Stakeholder Incident Email Outbox">
+        <span>📧 Outbox</span>
+        <span id="emailBadge" class="badge badge-gray">0</span>
+      </button>
+
+      <button id="soundToggleBtn" class="btn-secondary text-xs py-1.5 px-2.5" title="Toggle Web Audio Telemetry">🔊</button>
+
+      <div class="text-right hidden xl:block">
+        <div class="text-[10px] text-gray-500 uppercase tracking-wider">Escrow Pool ($500k)</div>
+        <div class="flex items-center gap-2 justify-end">
+          <span class="status-dot bg-green-500 pulse-dot" id="netDot"></span>
+          <span class="text-xs text-green-400 font-semibold mono" id="netStatusText">10/10 ACTIVE</span>
+        </div>
+      </div>
+
+      <div class="text-right hidden 2xl:block">
+        <div class="text-[10px] text-gray-500 uppercase tracking-wider">Local Time</div>
+        <div class="mono text-xs" id="clock">--:--:--</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="px-4 md:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto scroll-thin" id="navTabs">
+    <button class="tab-btn active" data-tab="simulation" data-role="all">🚂 Live Simulation</button>
+    <button class="tab-btn" data-tab="mine" data-role="mine">⛏️ Mine</button>
+    <button class="tab-btn" data-tab="surveyor" data-role="surveyor">🔬 Surveyor (SGS)</button>
+    <button class="tab-btn" data-tab="carrier" data-role="carrier">🚛 3PL Carrier</button>
+    <button class="tab-btn" data-tab="buyer" data-role="buyer">📦 Buyer / Port</button>
+    <button class="tab-btn" data-tab="bank" data-role="bank">🏦 Bank Escrow</button>
+    <button class="tab-btn" data-tab="insurance" data-role="insurance">🛡️ Insurance</button>
+    <button class="tab-btn" data-tab="admin" data-role="admin">👨‍💼 Admin & RBAC</button>
+    <button class="tab-btn hidden" data-tab="docs" data-role="all" id="docsHiddenTabBtn">📘 Documentation</button>
+  </div>
+
+  <div class="bg-[#0a0e14] border-t border-[#1f2a36] px-4 md:px-6 py-1.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="flex items-center gap-2 overflow-hidden">
+      <span class="badge badge-blue shrink-0">EVENT BUS</span>
+      <span id="crossDeptTicker" class="mono text-gray-300 truncate">Zero-trust ledger synchronized across 7 stakeholder organizations.</span>
+    </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <span id="ssoSessionBadge" class="mono text-[11px] text-emerald-400">Auth Token: 0xDEMO...OMNI · Scope: SIMULATED_FULL_AUDIT</span>
+      <button id="openBusModalBtn" class="text-[11px] text-amber-400 hover:underline mono">RBAC Matrix →</button>
+    </div>
+  </div>
+</header>
+
+<div id="notifyBanner" class="hidden mx-4 md:mx-6 mt-4 p-3 rounded-lg border text-sm flex items-center justify-between">
+  <span id="notifyText"></span>
+  <button onclick="document.getElementById('notifyBanner').classList.add('hidden')" class="text-xs opacity-70 hover:opacity-100 ml-4">✕</button>
+</div>
+
+<main class="flex-1">
+
+<!-- 1. SIMULATION VIEW -->
+<section id="tab-simulation" class="tab-content px-4 md:px-6 py-6">
+  <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-5">
+    <div>
+      <h2 class="text-xl md:text-2xl font-bold">Shipment Journey — Live Simulation</h2>
+      <p class="text-xs md:text-sm text-gray-500 mt-0.5" id="corridorSubtitle">Rustenburg Chrome Mine → Richards Bay Bulk Terminal · Road Freight (10 Truck Heads + 10 Coupled Trailers)</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center bg-[#111821] border border-[#2a3644] rounded-lg p-0.5 mr-1">
+        <button class="speed-btn active px-2.5 py-1 text-xs mono rounded-md" data-speed="450">1x</button>
+        <button class="speed-btn px-2.5 py-1 text-xs mono rounded-md text-gray-400" data-speed="220">2x</button>
+        <button class="speed-btn px-2.5 py-1 text-xs mono rounded-md text-gray-400" data-speed="100">4x</button>
+      </div>
+      <button class="btn-primary" id="startBtn">▶ Start</button>
+      <button class="btn-secondary" id="pauseBtn">⏸ Pause</button>
+      <button class="btn-secondary" id="resetBtn">↻ Reset</button>
+    </div>
+  </div>
+
+  <div class="panel p-4 mb-5 border-amber-500/30">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+      <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1 font-semibold">Origin Mine</label>
+          <select id="originSelect" class="input-select">
+            <option value="rustenburg">Rustenburg (42.5% Cr₂O₃)</option>
+            <option value="steelpoort">Steelpoort (44.0% Cr₂O₃)</option>
+            <option value="sishen">Sishen Iron Ore</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1 font-semibold">Destination Port</label>
+          <select id="destSelect" class="input-select">
+            <option value="richards_bay">Richards Bay (680 km)</option>
+            <option value="maputo">Maputo Corridor (540 km)</option>
+            <option value="durban">Durban Wharf (640 km)</option>
+            <option value="johannesburg">City Deep Dry Port</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1 font-semibold">Fleet Mode</label>
+          <select id="modeSelect" class="input-select">
+            <option value="truck">🚛 Road Convoy (10)</option>
+            <option value="rail">🚂 Heavy Rail (40)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] text-emerald-400 uppercase tracking-wider mb-1 font-semibold">Commercial Terms</label>
+          <select id="pricingSelect" class="input-select border-emerald-500/40 text-emerald-200">
+            <option value="offtake">Long-Term Offtake ($265/t Fixed)</option>
+            <option value="spot">Live Spot Index (Mysteel/Fastmarkets)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 flex flex-wrap sm:flex-nowrap items-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-[#1f2a36]">
+        <div class="flex-1 min-w-[140px]">
+          <label class="block text-[10px] text-red-400 uppercase tracking-wider mb-1 font-semibold">Inject Fault</label>
+          <select id="faultTypeSelect" class="input-select border-red-500/40 text-red-200">
+            <option value="theft">⚖️ Weight Skimming (-2.40t)</option>
+            <option value="moisture">💧 Water-Weight Fraud</option>
+            <option value="dilution">🧪 Severe Dilution (<40%)</option>
+            <option value="swap">🔗 Active Seal Cut</option>
+            <option value="jamming">📡 GPS Jamming</option>
+          </select>
+        </div>
+        <div class="w-20 shrink-0">
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1 font-semibold">Target</label>
+          <select id="faultUnitSelect" class="input-select border-red-500/40 text-red-200"></select>
+        </div>
+        <button class="btn-danger shrink-0 h-[34px]" id="injectFaultBtn">⚠ Inject</button>
+        <button class="btn-secondary shrink-0 h-[34px] border-gray-500/50 text-gray-300" id="deadZoneToggleBtn" title="Store-and-Forward buffering">
+          📶 Dead Zone: OFF
+        </button>
+      </div>
+    </div>
+
+    <div id="stageGateBar" class="mt-3 pt-3 border-t border-[#1f2a36] flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="badge badge-amber" id="surveyorGateBadge">STAGE 1 GATE: AWAITING SURVEYOR SIGN-OFF</span>
+        <span class="text-gray-400" id="surveyorGateText">3D LiDAR × XRT Density triangulation & 3PL GIT insurance check run at loading; SGS Oracle signs before minting.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="railShuntBtn" class="hidden btn-secondary text-xs py-1 px-2.5 border-blue-500/40 text-blue-300">
+          🔀 Authorize Shunt
+        </button>
+        <button id="quickSurveyorSignBtn" class="hidden btn-primary text-xs py-1 px-3">
+          🔬 Sign SGS Origin Oracle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel p-5 mb-5 glow-amber">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="text-xs md:text-sm font-semibold text-gray-400 tracking-wide">TRANSIT CORRIDOR TELEMETRY</div>
+      <div class="flex items-center gap-4 text-xs mono text-gray-500">
+        <span id="telemetryLinkBadge" class="badge badge-green">5G/SAT ONLINE</span>
+        <span>Dist: <span id="routeDist" class="text-gray-300">680 km</span> · Progress: <span id="routeProgress" class="text-amber-400 font-semibold">0%</span></span>
+      </div>
+    </div>
+    <div class="relative h-28 grid-bg rounded-lg border border-[#1f2a36] overflow-hidden" id="routeMap"></div>
+  </div>
+
+  <div class="panel p-5 mb-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div>
+        <div class="text-xs md:text-sm font-semibold text-gray-400 tracking-wide" id="convoyHeaderTitle">CONVOY-A</div>
+        <div class="text-xs text-gray-500 mono" id="convoyHeaderSub">Active Seals · Biometric KYC · Isolated Tranches</div>
+      </div>
+      <div class="flex flex-wrap gap-3 text-xs">
+        <span class="flex items-center gap-1.5"><span class="status-dot bg-gray-500"></span> Standby</span>
+        <span class="flex items-center gap-1.5"><span class="status-dot bg-amber-500"></span> Triangulated</span>
+        <span class="flex items-center gap-1.5"><span class="status-dot bg-blue-500"></span> In Transit</span>
+        <span class="flex items-center gap-1.5"><span class="status-dot bg-slate-400"></span> Store&Fwd</span>
+        <span class="flex items-center gap-1.5"><span class="status-dot bg-green-500"></span> Settled</span>
+        <span class="flex items-center gap-1.5"><span class="status-dot bg-red-500"></span> Frozen</span>
+      </div>
+    </div>
+    <div class="train-track mb-4"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 max-h-[540px] overflow-y-auto scroll-thin pr-1" id="wagonGrid"></div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div class="panel p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="text-xs md:text-sm font-semibold text-gray-400 tracking-wide">📡 HARDWARE ROOT-OF-TRUST & EDGE FEED</div>
+        <span class="badge badge-green" id="edgeFeedBadge">LIVE</span>
+      </div>
+      <div class="panel-inner p-3 h-64 overflow-y-auto scroll-thin mono text-xs" id="edgeFeed">
+        <div class="text-gray-600">Waiting for simulation start...</div>
+      </div>
+    </div>
+    <div class="panel p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div class="text-xs md:text-sm font-semibold text-gray-400 tracking-wide">🚨 GRANULAR SUB-ESCROW & SECURITY ALERTS</div>
+        <span class="badge badge-amber" id="alertCount">0 ACTIVE</span>
+      </div>
+      <div class="panel-inner p-3 h-64 overflow-y-auto scroll-thin" id="alertFeed">
+        <div class="text-gray-600 text-sm">No alerts — all physical triangulation, active seals, heartbeats & moisture checks passing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. MINE DASHBOARD -->
+<section id="tab-mine" class="tab-content px-4 md:px-6 py-6 hidden">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <div>
+      <h2 class="text-xl md:text-2xl font-bold mb-1">⛏️ Mine Operations Dashboard</h2>
+      <p class="text-xs md:text-sm text-gray-500" id="mineSubtitle">Rustenburg Chrome Mine · Cross-Sensor Triangulation & Pre-Gate KYC</p>
+    </div>
+    <button class="btn-secondary text-xs self-start" onclick="manualDeptAction('Mine Operations', 'WEIGHBRIDGE_HSM_SIGNED', 'Load-cell Hardware Root-of-Trust & ANPR axle centering verified')">✓ Sign HSM Weighbridge Batch</button>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    <div class="panel p-4"><div class="text-xs text-gray-500">Commodity & Moisture Spec</div><div class="text-lg font-bold text-amber-400 mt-1" id="mineCommodityName">Chrome Ore</div><div class="text-xs text-gray-400 mt-1" id="mineCommoditySpec">42.5% Cr₂O₃ · 4.2% H₂O</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Triangulated Net WMT</div><div class="text-xl font-bold mt-1" id="mineWeightIn">0.00 t</div><div class="text-xs text-green-400 mt-1">Vol × Density = Net ✓</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Proprietary Production Cost</div><div class="text-xl font-bold text-emerald-400 mt-1" id="mineSecretCost">$48.20 / t</div><div class="text-xs text-gray-500 mt-1">Zero-Trust Confidential Field</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Units Loaded & KYC Cleared</div><div class="text-xl font-bold mt-1"><span id="mineLoaded">0</span> / <span id="mineTotalUnits">10</span></div><div class="text-xs text-gray-500 mt-1" id="mineConvoyLabel">Road Convoy-A</div></div>
+  </div>
+  <div class="panel p-5 overflow-x-auto">
+    <div class="text-xs md:text-sm font-semibold text-gray-400 mb-3 tracking-wide">STAGE 1 DRAFT MANIFEST · PHYSICAL TRIANGULATION & DRIVER KYC LOG</div>
+    <table class="w-full text-sm min-w-[920px]">
+      <thead class="text-xs text-gray-500 border-b border-[#1f2a36]">
+        <tr>
+          <th class="text-left py-2.5 px-2">Tractor / Loco</th>
+          <th class="text-left py-2.5 px-2">Driver Biometric ID</th>
+          <th class="text-left py-2.5 px-2">Trailer / Wagon</th>
+          <th class="text-left py-2.5 px-2">Net WMT (t)</th>
+          <th class="text-left py-2.5 px-2">Moisture (H₂O)</th>
+          <th class="text-left py-2.5 px-2">DMT (Dry)</th>
+          <th class="text-left py-2.5 px-2">Grade (%)</th>
+          <th class="text-left py-2.5 px-2">Triangulation</th>
+        </tr>
+      </thead>
+      <tbody id="mineTable" class="mono text-xs divide-y divide-[#1f2a36]/60"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. INDEPENDENT SURVEYOR DASHBOARD -->
+<section id="tab-surveyor" class="tab-content px-4 md:px-6 py-6 hidden">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <div>
+      <h2 class="text-xl md:text-2xl font-bold mb-1">🔬 Independent Surveyor Oracle (SGS)</h2>
+      <p class="text-xs md:text-sm text-gray-500">6th Stakeholder · Stage 1→2 Minting Gatekeeper & Tie-Breaking Arbitration Oracle</p>
+    </div>
+    <button id="surveyorApproveBtn" class="btn-primary text-xs self-start">✍️ Cryptographically Sign Origin Assay</button>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    <div class="panel p-4"><div class="text-xs text-gray-500">Inspection Agency</div><div class="text-lg font-bold text-amber-400 mt-1">SGS South Africa</div><div class="text-xs text-gray-500 mt-1 mono">ISO/IEC 17025 Accredited</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Stage 2 Minting Gate</div><div class="text-lg font-bold mt-1 text-amber-400" id="survGateStatus">Awaiting Load</div><div class="text-xs text-gray-500 mt-1">Blocks unverified minting</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Triangulation Audit</div><div class="text-lg font-bold text-green-400 mt-1" id="survTriStatus">Pending</div><div class="text-xs text-gray-500 mt-1">LiDAR + XRT + Neutron H₂O</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Arbitration Docket</div><div class="text-lg font-bold mt-1" id="survDisputeCount">0 Open</div><div class="text-xs text-gray-500 mt-1">Tie-breaker on buyer disputes</div></div>
+  </div>
+
+  <div class="panel p-5 mb-5">
+    <div class="text-xs md:text-sm font-semibold text-gray-400 mb-3 tracking-wide">STAGE 1 ORIGIN VERIFICATION CHECKLIST (REQUIRED BEFORE PASSPORT MINTING)</div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      <div class="panel-inner p-3.5 border-l-2 border-green-500">
+        <div class="font-bold text-gray-200 mb-1">1. Cross-Sensor Math Check</div>
+        <p class="text-gray-400">Verifies <span class="mono text-amber-400">3D LiDAR Volume × XRT Density = Weighbridge Net Weight</span> (±1.5% tolerance) & ANPR axle centering.</p>
+      </div>
+      <div class="panel-inner p-3.5 border-l-2 border-blue-500">
+        <div class="font-bold text-gray-200 mb-1">2. Baseline Moisture & Seal Lock</div>
+        <p class="text-gray-400">Locks inline neutron moisture baseline (<span class="mono text-blue-400">% H₂O</span>) and mine-owned cryptographic active kingpin/bolt seal keys.</p>
+      </div>
+      <div class="panel-inner p-3.5 border-l-2 border-amber-500">
+        <div class="font-bold text-gray-200 mb-1">3. 3PL Pre-Trip & GIT Check</div>
+        <p class="text-gray-400">Confirms empty/loaded LiDAR tarp/latch profile and verifies contracted carrier GIT insurance policy before minting.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel p-5">
+    <div class="text-xs md:text-sm font-semibold text-gray-400 mb-3 tracking-wide">BUYER DISPUTE ARBITRATION ORACLE (STAKED BOND DISPUTES)</div>
+    <div id="surveyorArbitrationPanel" class="text-sm text-gray-500">No staked buyer disputes pending surveyor tie-breaking vote.</div>
+  </div>
+</section>
+
+<!-- 4. 3PL CARRIER DASHBOARD -->
+<section id="tab-carrier" class="tab-content px-4 md:px-6 py-6 hidden">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <div>
+      <h2 class="text-xl md:text-2xl font-bold mb-1">🚛 3PL Carrier Dashboard</h2>
+      <p class="text-xs md:text-sm text-gray-500">7th Stakeholder · Pre-Gate Driver KYC, GIT Liability Policy & Freight Retention Escrow</p>
+    </div>
+    <button class="btn-secondary text-xs self-start" onclick="manualDeptAction('3PL Carrier Ops', 'GIT_POLICY_ATTESTED', 'Goods-in-Transit Insurance Policy #GIT-2026-991 verified active')">✓ Attest Carrier GIT Policy</button>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    <div class="panel p-4"><div class="text-xs text-gray-500">Contracted Fleet Operator</div><div class="text-lg font-bold text-amber-400 mt-1">Kgalagadi Bulk Logistics</div><div class="text-xs text-green-400 mt-1 mono">GIT Policy #GIT-2026-991 ✓</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Driver Biometric KYC</div><div class="text-lg font-bold text-green-400 mt-1" id="carrierKycStatus">10 / 10 Verified</div><div class="text-xs text-gray-500 mt-1">Smart-card gate tap</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Freight Retention Escrow</div><div class="text-xl font-bold text-emerald-400 mt-1" id="carrierFreightTotal">$45,000.00</div><div class="text-xs text-gray-500 mt-1" id="carrierCleanStreak">0 / 10 Clean Runs</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Store-and-Forward Buffer</div><div class="text-lg font-bold mt-1" id="carrierBufferStatus">Online (0 Buffered)</div><div class="text-xs text-gray-500 mt-1">Signed offline edge packets</div></div>
+  </div>
+  <div class="panel p-5 overflow-x-auto">
+    <div class="text-xs md:text-sm font-semibold text-gray-400 mb-3 tracking-wide">CONTRACTED FLEET KYC, PRE-TRIP LIDAR & FREIGHT ESCROW TRANCHES</div>
+    <table class="w-full text-sm min-w-[850px]">
+      <thead class="text-xs text-gray-500 border-b border-[#1f2a36]">
+        <tr>
+          <th class="text-left py-2.5 px-2">Unit</th>
+          <th class="text-left py-2.5 px-2">Assigned Driver (Gate KYC)</th>
+          <th class="text-left py-2.5 px-2">Pre-Trip LiDAR Tarp/Latch</th>
+          <th class="text-left py-2.5 px-2">Active Seal Challenge</th>
+          <th class="text-left py-2.5 px-2">Freight Escrow</th>
+          <th class="text-left py-2.5 px-2">Carrier Payout Status</th>
+        </tr>
+      </thead>
+      <tbody id="carrierTable" class="mono text-xs divide-y divide-[#1f2a36]/60"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 5. BUYER DASHBOARD -->
+<section id="tab-buyer" class="tab-content px-4 md:px-6 py-6 hidden">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <div>
+      <h2 class="text-xl md:text-2xl font-bold mb-1">📦 Buyer / Port Terminal Dashboard</h2>
+      <p class="text-xs md:text-sm text-gray-500" id="buyerSubtitle">Richards Bay Bulk Terminal · Automated Oracle Settlement & Staked Dispute Protection</p>
+    </div>
+    <button id="buyerStakeDisputeBtn" class="btn-danger text-xs self-start" onclick="buyerRaiseStakedDispute()">⚖️ Raise Staked Dispute ($5,000 Bond)</button>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    <div class="panel p-4"><div class="text-xs text-gray-500">Origin & Surveyor</div><div class="text-lg font-bold mt-1" id="buyerOriginName">Rustenburg Mine</div><div class="text-xs text-green-400 mt-1" id="buyerSurveyorBadge">SGS Certified ✓</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Start vs. Current Weight</div><div class="text-xl font-bold text-amber-400 mt-1" id="buyerQty">0.00 t</div><div class="text-xs text-gray-500 mt-1" id="buyerWeightDelta">Awaiting dispatch</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Shipment Progress</div><div class="text-xl font-bold mt-1" id="buyerProgress">0%</div><div class="progress-bar mt-2"><div class="progress-fill" id="buyerProgressBar" style="width:0%"></div></div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Oracle Auto-Settlement</div><div class="text-lg font-bold text-emerald-400 mt-1" id="buyerSettlementMode">Enabled (Anti-Griefing)</div><div class="text-xs text-gray-500 mt-1">Clean sensors auto-release LC</div></div>
+  </div>
+
+  <!-- COMMERCIAL SETTLEMENT ENGINE -->
+  <div class="panel p-5 mb-5 border-amber-500/30">
+    <div class="text-xs md:text-sm font-semibold text-amber-400 mb-3 tracking-wide">⚙️ COMMERCIAL SETTLEMENT ENGINE (DMT & GRADE BONUS/PENALTY)</div>
+    <div id="buyerCommercialEngine"></div>
+  </div>
+
+  <div class="panel p-5">
+    <div class="text-xs md:text-sm font-semibold text-gray-400 mb-3 tracking-wide">DESTINATION WEIGHBRIDGE & GRANULAR SUB-ESCROW RECONCILIATION</div>
+    <div id="buyerReceipt" class="text-sm text-gray-500">Awaiting shipment arrival at destination weighbridge...</div>
+  </div>
+</section>
+
+<!-- 6. BANK DASHBOARD -->
+<section id="tab-bank" class="tab-content px-4 md:px-6 py-6 hidden">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <div>
+      <h2 class="text-xl md:text-2xl font-bold mb-1">🏦 Bank Trade Finance & Granular Sub-Escrow</h2>
+      <p class="text-xs md:text-sm text-gray-500">First National Trade Bank · Per-Passport Escrow Tranches ($500,000 Total) & 3-of-3 Multi-Sig</p>
+    </div>
+    <button id="bankReleaseBtn" class="btn-secondary text-xs self-start" onclick="manualDeptAction('Bank Trade Finance', 'SUB_ESCROW_TRANCHES_AUDITED', 'Verified isolated per-passport collateral tranches & 3PL freight retention')">✓ Audit Sub-Escrow Tranches</button>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    <div class="panel p-4"><div class="text-xs text-gray-500">Active Clean Collateral</div><div class="text-xl font-bold text-green-400 mt-1" id="bankQty">0.00 t</div><div class="text-xs text-gray-500 mt-1" id="bankCleanTranches">10 / 10 Tranches Healthy</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Bank LC Fee & Spread</div><div class="text-xl font-bold text-amber-400 mt-1" id="bankSecretFee">1.35% ($6,750)</div><div class="text-xs text-gray-500 mt-1">Zero-Trust Confidential Field</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Settled / Released Funds</div><div class="text-xl font-bold text-emerald-400 mt-1" id="bankReleasedAmount">$0</div><div class="text-xs text-gray-500 mt-1" id="bankFrozenAmount">$0 Frozen</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Smart Escrow Engine</div><div class="text-lg font-bold mt-1" id="bankStatus">Standby</div><div class="text-xs text-gray-500 mt-1" id="bankEscrowSub">Isolated per-unit settlement</div></div>
+  </div>
+
+  <div class="panel p-5 mb-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="text-xs md:text-sm font-semibold text-gray-400 tracking-wide">GRANULAR PER-UNIT SUB-ESCROW TRANCHES</div>
+      <span class="badge badge-blue">100% ISOLATED SMART CONTRACTS</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="bankTrancheGrid"></div>
+  </div>
+
+  <!-- NETWORK FEE SPLIT -->
+  <div class="panel p-5 mb-5 border-emerald-500/30">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="text-xs md:text-sm font-semibold text-emerald-400 tracking-wide">⚡ BILLIONLOOP NETWORK FEE & AUTO-SPLIT BREAKDOWN</div>
+      <span class="badge badge-green">HYBRID PER-TON + BPS MODEL</span>
+    </div>
+    <div id="bankFeeBreakdown"></div>
+  </div>
+
+  <div class="panel p-5">
+    <div class="text-xs md:text-sm font-semibold text-gray-400 mb-3 tracking-wide">TRADE FINANCE EVIDENCE PACK</div>
+    <div class="space-y-2.5" id="bankEvidence">
+      <div class="panel-inner p-3 flex items-center justify-between"><span class="text-sm">1. HSM Weighbridge + 3D LiDAR Triangulation + ANPR</span><span class="badge badge-gray">Pending</span></div>
+      <div class="panel-inner p-3 flex items-center justify-between"><span class="text-sm">2. Multotec XRT Assay + Neutron Moisture Baseline</span><span class="badge badge-gray">Pending</span></div>
+      <div class="panel-inner p-3 flex items-center justify-between"><span class="text-sm">3. Independent Surveyor (SGS) Cryptographic Signature</span><span class="badge badge-gray">Pending</span></div>
+      <div class="panel-inner p-3 flex items-center justify-between"><span class="text-sm">4. 3PL Carrier GIT Insurance & Driver Biometric KYC</span><span class="badge badge-gray">Pending</span></div>
+      <div class="panel-inner p-3 flex items-center justify-between"><span class="text-sm">5. Destination Port Oracle & Active Seal Verification</span><span class="badge badge-gray">Pending</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. INSURANCE DASHBOARD -->
+<section id="tab-insurance" class="tab-content px-4 md:px-6 py-6 hidden">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <div>
+      <h2 class="text-xl md:text-2xl font-bold mb-1">🛡️ Insurance Underwriting & Multi-Sig Claims</h2>
+      <p class="text-xs md:text-sm text-gray-500">Santam Marine/Cargo (POL-2026-88412) + Carrier GIT Split Liability · 3-of-3 Multi-Sig Approval</p>
+    </div>
+    <button class="btn-secondary text-xs self-start" onclick="manualDeptAction('Cargo Insurance', 'SPLIT_LIABILITY_BOUND', 'Cargo Policy POL-2026-88412 & Carrier GIT #GIT-2026-991 linked')">✓ Sync Split Liability Policies</button>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+    <div class="panel p-4"><div class="text-xs text-gray-500">Split Liability Coverage</div><div class="text-base font-bold mt-1" id="insCargoTitle">Cargo + 3PL GIT</div><div class="text-xs text-gray-500 mt-1 mono">POL-88412 / GIT-991</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Lead Unit Telemetry</div><div class="text-lg font-bold mono text-amber-400 mt-1" id="insGps">--</div><div class="text-xs text-gray-500 mt-1">15s SLA + Store&Forward</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Custody Events</div><div class="text-xl font-bold mt-1"><span id="insHistory">0</span> events</div><div class="text-xs text-gray-500 mt-1">Cryptographic ledger</div></div>
+    <div class="panel p-4"><div class="text-xs text-gray-500">Open Claims / Frozen Tranches</div><div class="text-xl font-bold mt-1 text-red-400" id="insAlerts">0</div><div class="text-xs text-gray-500 mt-1">Requires Insurer Multi-Sig</div></div>
+  </div>
+  <div class="panel p-5">
+    <div class="text-xs md:text-sm font-semibold text-gray-400 mb-3 tracking-wide">CHAIN OF CUSTODY, DEAD-ZONE BUFFERING & TAMPERING TIMELINE</div>
+    <div class="space-y-2.5" id="custodyTimeline">
+      <div class="text-sm text-gray-500">No custody events recorded yet.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. ADMIN & ZERO-TRUST RBAC DASHBOARD -->
+<section id="tab-admin" class="tab-content px-4 md:px-6 py-6 hidden">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+    <div>
+      <h2 class="text-xl md:text-2xl font-bold mb-1">👨‍💼 Network Administrator & Zero-Trust Governance</h2>
+      <p class="text-xs md:text-sm text-gray-500">7-Stakeholder Permission Matrix · Zero-Trust Data Masking · Immutable Audit Trail</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn-secondary text-xs" onclick="openOutboxModal()">📧 View Dispatched Incident Emails</button>
+    </div>
+  </div>
+
+  <div class="panel p-5 mb-5 border-blue-500/30">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+      <div>
+        <div class="text-xs md:text-sm font-semibold text-blue-400 tracking-wide">🔐 7-STAKEHOLDER ZERO-TRUST RBAC & DATA ISOLATION MATRIX</div>
+        <p class="text-xs text-gray-400 mt-0.5">Proprietary commercial fields (Mine Cost/t, Bank LC Fee %) are cryptographically masked from competitors on the shared ledger.</p>
+      </div>
+      <span class="badge badge-green">ZERO-TRUST ENFORCED</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs min-w-[780px] border-collapse">
+        <thead class="text-gray-400 border-b border-[#1f2a36] bg-[#0d1420]">
+          <tr>
+            <th class="text-left py-2.5 px-3">Stakeholder Role</th>
+            <th class="text-center py-2.5 px-2">Write Scope</th>
+            <th class="text-center py-2.5 px-2">Mint / Escrow Gate</th>
+            <th class="text-center py-2.5 px-2">Sees Mine Cost?</th>
+            <th class="text-center py-2.5 px-2">Sees Bank Fee?</th>
+            <th class="text-left py-2.5 px-3">Primary Smart Contract Authority</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#1f2a36]">
+          <tr><td class="py-2 px-3 font-semibold text-gray-200">1. Mine Operations</td><td class="text-center text-amber-400">Draft Stage 1</td><td class="text-center text-red-400">Blocked until SGS</td><td class="text-center text-green-400">✓ Owner</td><td class="text-center text-red-400">✗ Masked</td><td class="py-2 px-3 text-gray-400">HSM weighbridge, LiDAR, XRT, neutron H₂O & driver KYC.</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-gray-200">6. Independent Surveyor (SGS)</td><td class="text-center text-green-400">Oracle Sign</td><td class="text-center text-green-400">Unlocks Minting</td><td class="text-center text-red-400">✗ Masked</td><td class="text-center text-red-400">✗ Masked</td><td class="py-2 px-3 text-gray-400">Signs Stage 1 origin truth; casts tie-breaking vote on disputes.</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-gray-200">7. 3PL Carrier / Fleet</td><td class="text-center text-blue-400">GPS + KYC</td><td class="text-center text-amber-400">GIT Policy Check</td><td class="text-center text-red-400">✗ Masked</td><td class="text-center text-red-400">✗ Masked</td><td class="py-2 px-3 text-gray-400">Driver biometric KYC, GIT insurance, earns freight escrow tranche.</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-gray-200">2. Buyer / Port Terminal</td><td class="text-center text-amber-400">Port Oracle</td><td class="text-center text-blue-400">Auto-Settles Clean</td><td class="text-center text-red-400">✗ Masked</td><td class="text-center text-red-400">✗ Masked</td><td class="py-2 px-3 text-gray-400">Clean port sensors auto-release escrow; disputes require $5k bond.</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-gray-200">3. Bank Trade Finance</td><td class="text-center text-red-400">Read + Multi-Sig</td><td class="text-center text-green-400">Per-Unit Escrow</td><td class="text-center text-red-400">✗ Masked</td><td class="text-center text-green-400">✓ Owner</td><td class="py-2 px-3 text-gray-400">Executes 10 isolated $50k tranches & 3-of-3 multi-sig split payouts.</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-gray-200">4. Cargo Insurance</td><td class="text-center text-amber-400">Claim Multi-Sig</td><td class="text-center text-green-400">Co-Signs Claims</td><td class="text-center text-red-400">✗ Masked</td><td class="text-center text-red-400">✗ Masked</td><td class="py-2 px-3 text-gray-400">Monitors heartbeat/dead-zones; co-signs partial claim payouts.</td></tr>
+          <tr><td class="py-2 px-3 font-semibold text-gray-200">5. Network Admin</td><td class="text-center text-green-400">Governance</td><td class="text-center text-green-400">Full Audit</td><td class="text-center text-green-400">✓ Audit</td><td class="text-center text-green-400">✓ Audit</td><td class="py-2 px-3 text-gray-400">Corridor geo-fences, rail shunting yards & cryptographic audit logs.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel p-5 mb-5">
+    <div class="flex items-center justify-between mb-3">
+      <div class="text-xs md:text-sm font-semibold text-gray-400 tracking-wide">IMMUTABLE CROSS-DEPARTMENT AUDIT TRAIL</div>
+      <span class="mono text-xs text-gray-500"><span id="auditCount">0</span> events logged</span>
+    </div>
+    <div class="panel-inner p-3 h-80 overflow-y-auto scroll-thin mono text-xs" id="auditTrail">
+      <div class="text-gray-600">No audit events yet.</div>
+    </div>
+  </div>
+
+  <!-- TREASURY REVENUE VIEW -->
+  <div class="panel p-5 border-amber-500/30">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="text-xs md:text-sm font-semibold text-amber-400 tracking-wide">💸 BILLIONLOOP TREASURY & NETWORK REVENUE</div>
+      <span class="badge badge-amber">CONSOLIDATED VIEW</span>
+    </div>
+    <div id="adminFeeBreakdown"></div>
+  </div>
+</section>
+
+<!-- 9. SYSTEM DOCUMENTATION -->
+<section id="tab-docs" class="tab-content px-4 md:px-6 py-6 hidden max-w-6xl mx-auto">
+  <div id="doc-top" class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-[#1f2a36]">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="badge badge-amber">ENTERPRISE SECURITY & ARCHITECTURE BRIEFING</span>
+        <span class="mono text-xs text-gray-500">v4.0 · Programmable Trade Settlement Engine</span>
+      </div>
+      <h2 class="text-2xl md:text-3xl font-bold">Digital Trade Passport v4.0 — System Documentation</h2>
+      <p class="text-xs md:text-sm text-gray-400 mt-1">Complete architectural reference covering physical weighbridge triangulation, DMT conversion, automated grade bonus/penalty engines, 7-stakeholder RBAC, and hybrid network fees.</p>
+    </div>
+    <button onclick="document.querySelector('.tab-btn[data-tab=\'simulation\']').click()" class="btn-primary shrink-0 self-start md:self-auto">← Back to Live Simulation</button>
+  </div>
+
+  <div id="doc-overview" class="panel p-5 md:p-6 mb-6 scroll-mt-32">
+    <h3 class="text-lg font-bold text-amber-400 mb-2">1. Commercial Settlement Engine</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-gray-300 leading-relaxed">
+      <div class="panel-inner p-4 border-l-2 border-blue-500">
+        <div class="font-bold text-blue-400 uppercase mb-1">DMT vs WMT</div>
+        The smart contract automatically converts Wet Metric Tons (WMT) to Dry Metric Tons (DMT) by deducting the inline neutron moisture baseline. Buyers only pay for the dry mineral content.
+      </div>
+      <div class="panel-inner p-4 border-l-2 border-emerald-500">
+        <div class="font-bold text-emerald-400 uppercase mb-1">Grade Bonus & Penalty</div>
+        Chinese offtake contracts are enforced mathematically. If grade > 42.5%, the smart contract adds a bonus. If grade < 42.5%, it deducts a penalty. If grade breaches the 40% rejection floor, escrow freezes automatically.
+      </div>
+      <div class="panel-inner p-4 border-l-2 border-amber-500">
+        <div class="font-bold text-amber-400 uppercase mb-1">Offtake vs Spot</div>
+        The mine can lock in a fixed base price ($265/t) immune to daily swings, or bind the passport to a live oracle index feed (Mysteel/Fastmarkets) for uncontracted loads.
+      </div>
+    </div>
+  </div>
+
+  <div id="doc-stages" class="panel p-5 md:p-6 mb-6 scroll-mt-32">
+    <h3 class="text-lg font-bold text-amber-400 mb-2">2. End-to-End 7-Stakeholder Operational Flow</h3>
+    <p class="text-xs text-gray-300 leading-relaxed">
+      <strong>Stage 1 (Mine + 3PL + Surveyor):</strong> Pre-gate biometric driver KYC, pre-trip LiDAR tarp/latch inspection, 3PL Goods-in-Transit (GIT) policy check, and HSM weighbridge triangulation. <strong>Stage 2 (SGS Oracle Minting):</strong> SGS signs the origin manifest, unlocking 10 isolated Digital Trade Passports and 10 independent $50,000 sub-escrow tranches + $4,500 carrier freight tranches. <strong>Stage 3 (Corridor + Dead Zones):</strong> 15-second heartbeat SLA with offline Store-and-Forward buffering in rural cellular dead zones. <strong>Stage 4 (Oracle Settlement / 3-of-3 Multi-Sig):</strong> Clean units auto-settle without buyer griefing; compromised units freeze only their individual tranche and require Buyer + Insurer + Bank 3-of-3 multi-sig reconciliation.
+    </p>
+  </div>
+
+  <div id="doc-dashboards" class="panel p-5 md:p-6 mb-6 scroll-mt-32">
+    <h3 class="text-lg font-bold text-amber-400 mb-2">3. Granular Sub-Escrow, Anti-Griefing & 3-of-3 Multi-Sig</h3>
+    <p class="text-xs text-gray-300 leading-relaxed">
+      Instead of freezing a $500,000 convoy Letter of Credit when 1 trailer is pilfered, each unit holds an isolated <strong>$50,000 sub-escrow tranche</strong> plus a <strong>$4,500 transporter freight retention tranche</strong>. Clean units settle automatically at the port oracle; if a buyer disputes a clean unit, both parties lock a $5,000 arbitration bond routed to the Independent Surveyor. Compromised tranches require explicit signatures from Buyer, Cargo Insurance, and Bank before split payout.
+    </p>
+  </div>
+
+  <div id="doc-incidents" class="panel p-5 md:p-6 scroll-mt-32">
+    <h3 class="text-lg font-bold text-red-400 mb-2">4. Heavy Rail Shunting, Signal Jamming & Dead-Zone Buffering</h3>
+    <p class="text-xs text-gray-300 leading-relaxed">
+      Switching to <strong>Heavy Rail</strong> reconfigures the consist to <strong>2 Locomotives + 40 Bulk Wagons</strong> with authorized marshaling yard shunting geo-fences so locomotive decoupling in yards does not trigger false swap alarms. Toggling <strong>Dead Zone: ON</strong> demonstrates rural Mpumalanga/KZN offline edge buffering (grey/amber status with signed packet batch-sync upon exit) versus true <strong>GPS/GSM Jamming</strong> (red alert + immediate tranche freeze).
+    </p>
+  </div>
+</section>
+
+</main>
+
+<!-- MODALS -->
+<div id="tokenModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 md:p-6">
+  <div class="panel p-5 md:p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto scroll-thin">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <div class="text-[11px] text-gray-500 uppercase tracking-wider">CRYPTOGRAPHIC DIGITAL TRADE PASSPORT</div>
+        <div class="text-lg md:text-xl font-bold mono text-amber-400" id="modalTokenId">—</div>
+      </div>
+      <button onclick="closeModal()" class="text-2xl text-gray-500 hover:text-white leading-none">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="outboxModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 md:p-6">
+  <div class="panel p-5 md:p-6 max-w-3xl w-full max-h-[90vh] overflow-y-auto scroll-thin">
+    <div class="flex items-center justify-between mb-4 border-b border-[#1f2a36] pb-3">
+      <div>
+        <div class="text-[11px] text-amber-400 uppercase tracking-wider font-semibold">AUTOMATED 7-STAKEHOLDER DISPATCH SERVER</div>
+        <div class="text-lg md:text-xl font-bold">📧 Security & Sub-Escrow Alert Outbox</div>
+      </div>
+      <button onclick="closeOutboxModal()" class="text-2xl text-gray-500 hover:text-white leading-none">×</button>
+    </div>
+    <div id="outboxBody" class="space-y-4">
+      <div class="text-sm text-gray-500 py-8 text-center">No incident emails dispatched yet.</div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
